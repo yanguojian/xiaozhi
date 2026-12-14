@@ -1,0 +1,30 @@
+# Build output and local dependencies
+target/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+voice-env/
+voice-model/
+models/
+envs/
+cache/
+.playwright-cli/
+# Local configuration and artifacts
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+*.pth
+*.pt
+*.safetensors
+*.wav
+*.pem
+*.key
+# Keep only the four README demo videos
+*.mp4
+!/deploy-xiaozhi/xiaozhi-continuous-greeting-live.mp4
+!/deploy-xiaozhi/xiaozhi-motion-talking.mp4
+!/deploy-xiaozhi/xiaozhi-wan22-idle-v2.mp4
+!/deploy-xiaozhi/huya-comment-dry-run.mp4

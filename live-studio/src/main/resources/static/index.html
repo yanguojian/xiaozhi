@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小栀直播工作台</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#f7f1f4;color:#2c1e29;margin:0}
+main{max-width:820px;margin:48px auto;padding:0 20px} h1{font-size:34px}
+header,.panel{background:#fff;border:1px solid #e7dbe3;border-radius:16px;padding:22px;margin:16px 0}
+button,a,input{font:inherit} button,a{display:inline-block;padding:9px 14px;border:0;border-radius:9px;background:#743356;color:white;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}.stop{background:#873536} input{padding:9px;min-width:0;border:1px solid #ad9aa7;border-radius:8px;flex:1}
+form{display:flex;gap:10px} #notice{min-height:1.4em;color:#873536} li{margin:10px 0}
+</style>
+<main>
+<header>
+<h1>小栀直播工作台</h1>
+<p id="status" role="status">正在读取状态</p>
+<p id="huya" role="status">正在读取虎牙连接</p>
+<a href="/capture.html" target="_blank" rel="noopener">打开采集窗口</a>
+<button id="start" disabled>开始自动主持</button>
+<button id="stop" class="stop" disabled>停止播报</button>
+<p id="notice" role="alert"></p>
+</header>
+<section class="panel">
+<h2>测试弹幕</h2>
+<form id="comment"><input id="message" aria-label="弹幕内容" maxlength="180" required placeholder="比如：小熊后来去哪儿了？"><button>发送测试弹幕</button></form>
+</section>
+<section class="panel"><h2>播报记录</h2><ol id="history"></ol></section>
+</main>
+<script src="/studio.js"></script>
+</html>

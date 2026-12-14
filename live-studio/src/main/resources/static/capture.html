@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小栀 · 直播采集画面</title>
+<style>
+body{margin:0;height:100dvh;background:#171219;color:white;font:16px system-ui,sans-serif;display:grid;place-items:center}
+main{position:relative;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw)}
+video{width:100%;height:100%;display:block;object-fit:cover}
+button{position:absolute;inset:45% 15% auto;padding:12px;border:0;border-radius:9px;background:#743356;color:white;cursor:pointer;font:inherit}
+p{position:absolute;bottom:8%;left:8%;right:8%}
+strong{position:absolute;top:14px;right:14px;padding:4px 9px;background:#251725d6;border-radius:6px;font-size:13px}
+</style>
+<main>
+<video autoplay muted playsinline></video>
+<audio autoplay></audio>
+<strong>AI 数字人</strong>
+<button>连接小栀</button>
+<p role="status"></p>
+</main>
+<script src="/capture.js"></script>
+</html>

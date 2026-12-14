@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小栀直播提词台</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f4ede8; background: #20191b; }
+    body { margin: 0; }
+    main { max-width: 70rem; margin: auto; padding: 2.5rem 1.25rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    h1 { margin: 0 0 .25rem; font-size: 2rem; }
+    h2 { margin: 0 0 .75rem; font-size: 1.2rem; }
+    a { color: #ffd0ab; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; align-items: start; }
+    section { border: 1px solid #504145; border-radius: .75rem; padding: 1.25rem; background: #2b2225; }
+    label { display: block; margin: .8rem 0 .45rem; font-weight: 600; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 6rem; resize: vertical; font: inherit; background: #20191b; color: inherit; border: 1px solid #645259; border-radius: .5rem; padding: .75rem; }
+    .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+    button { font: inherit; cursor: pointer; color: inherit; background: #3b2f33; border: 1px solid #645259; border-radius: .5rem; padding: .55rem .85rem; }
+    button.primary { background: #f5bc94; color: #251819; border-color: #f5bc94; font-weight: 650; }
+    button:disabled { opacity: .52; cursor: default; }
+    p { line-height: 1.55; }
+    #status, #model { color: #d8c2c8; }
+    #status { min-height: 1.55em; margin-bottom: 0; }
+    audio { width: 100%; margin-top: .75rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 690px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>小栀直播提词台</h1><span id="model"></span></div>
+      <a id="preview" target="_blank" rel="noopener noreferrer" hidden>打开数字人预览</a>
+    </header>
+    <div class="grid">
+      <section>
+        <h2>弹幕回复</h2>
+        <label for="comment">观众弹幕</label>
+        <textarea id="comment" maxlength="500" placeholder="粘贴一条想接的话"></textarea>
+        <div class="buttons"><button type="button" class="primary" id="generate">生成提词</button></div>
+        <label for="script">提词稿，可修改后试听</label>
+        <textarea id="script" maxlength="500"></textarea>
+        <div class="buttons">
+          <button type="button" id="synthesize">确认并生成试听</button>
+          <a id="download" download="xiaozhi.wav" hidden>下载 WAV</a>
+        </div>
+        <audio id="audio" controls hidden></audio>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+      <section>
+        <h2>冷场话题</h2>
+        <p id="card"></p>
+        <div class="buttons">
+          <button type="button" id="use-card">放入提词稿</button>
+          <button type="button" id="next-card">下一条</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const element = (id) => document.getElementById(id);
+    const comment = element('comment');
+    const script = element('script');
+    const status = element('status');
+    const generate = element('generate');
+    const synthesize = element('synthesize');
+    const audio = element('audio');
+    const download = element('download');
+    const cards = [
+      '下班回家最先做哪件事？我想先换一身舒服衣服。你呢，先吃饭还是先躺一会儿？',
+      '如果现在有人请客吃夜宵，你选面条还是烧烤？我选烧烤，但每次都高估自己的饭量。',
+      '你有没有一首歌，一听就想起一段路？我以前常在下班路上单曲循环。你会选哪一首？',
+      '如果周末能多出一个下午，你会出门逛逛，还是在家把喜欢的剧追完？',
+      '这周有什么小事让你心情变好？我先举个例子，回家的路上刚好赶上绿灯也算。',
+      '办公室有一种零食能无限续，你会挑什么？我先投一票给海苔。'
+    ];
+    let cardIndex = 0;
+    let audioUrl;
+
+    function discardAudio() {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.hidden = true;
+      download.removeAttribute('href');
+      download.hidden = true;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = undefined;
+    }
+
+    async function postText(path, text) {
+      const response = await fetch(path, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text})
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || '本地服务暂时没有响应。');
+      }
+      return response;
+    }
+
+    function setBusy(isBusy) {
+      comment.disabled = script.disabled = isBusy;
+      generate.disabled = synthesize.disabled = element('use-card').disabled = isBusy;
+    }
+
+    generate.addEventListener('click', async () => {
+      const text = comment.value.trim();
+      if (!text) {
+        status.textContent = '请先填一条弹幕。';
+        comment.focus();
+        return;
+      }
+      discardAudio();
+      setBusy(true);
+      status.textContent = '正在生成提词…';
+      try {
+        const response = await postText('/api/reply', text);
+        script.value = (await response.json()).text;
+        status.textContent = '提词已生成，请先检查台词。';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    synthesize.addEventListener('click', async () => {
+      const text = script.value.trim();
+      if (!text) {
+        status.textContent = '请先填写并确认提词稿。';
+        script.focus();
+        return;
+      }
+      discardAudio();
+      setBusy(true);
+      status.textContent = '正在生成试听…';
+      try {
+        const response = await postText('/api/synthesize', text);
+        audioUrl = URL.createObjectURL(await response.blob());
+        audio.src = download.href = audioUrl;
+        audio.hidden = download.hidden = false;
+        status.textContent = '试听已就绪，可下载 WAV 后上传到数字人预览页。';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    script.addEventListener('input', discardAudio);
+    const card = element('card');
+    card.textContent = cards[cardIndex];
+    element('next-card').addEventListener('click', () => {
+      cardIndex = (cardIndex + 1) % cards.length;
+      card.textContent = cards[cardIndex];
+    });
+    element('use-card').addEventListener('click', () => {
+      discardAudio();
+      script.value = cards[cardIndex];
+      status.textContent = '已放入提词稿。';
+      script.focus();
+    });
+
+    fetch('/api/info').then((response) => response.json()).then((info) => {
+      element('model').textContent = `本地模型 ${info.model}`;
+      const url = new URL(info.preview_url);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        element('preview').href = url.href;
+        element('preview').hidden = false;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
