@@ -8,16 +8,21 @@
 
 ## 参考视频
 
-以下是小栀在开发阶段生成的样片和本地联调录制。点视频名称可打开对应的 MP4 文件。
+### 挥手问好 · WebRTC 实录
 
-| 视频 | 时长 | 可以看到什么 |
-| --- | --- | --- |
-| [挥手问好 · WebRTC 实录](deploy-xiaozhi/xiaozhi-continuous-greeting-live.mp4) | 6.8 秒 | 小栀抬手、挥手、放下，动作中同步说欢迎语。 |
-| [坐姿说话与实时口型](deploy-xiaozhi/xiaozhi-motion-talking.mp4) | 6.4 秒 | 说话时的嘴型、眨眼和轻微头部动作。 |
-| [待机动作底片](deploy-xiaozhi/xiaozhi-wan22-idle-v2.mp4) | 3.4 秒 | Wan2.2 生成的竖屏坐姿和微表情，静音。 |
-| [AI 回答测试弹幕](deploy-xiaozhi/huya-comment-dry-run.mp4) | 11.5 秒 | AI 根据模拟弹幕拟回复，再由小栀用语音和口型播报。 |
+https://github.com/user-attachments/assets/11eeec67-2460-4719-9e32-267e76865728
 
-公开仓库需要随 README 一同包含上述四个 MP4 文件，保留相对路径。音色会随开发阶段的语音配置而变化。
+### 坐姿说话与实时口型
+
+https://github.com/user-attachments/assets/10d310ef-1539-4d11-a91d-963b78d287e0
+
+### 待机微表情 · 静音
+
+https://github.com/user-attachments/assets/6ae7dd43-2d4a-40a1-97eb-737e7651678a
+
+### AI 回复模拟弹幕
+
+https://github.com/user-attachments/assets/a17b0be8-825c-4e6b-aa76-e92a05ffb6c5
 
 ## 目前能做什么
 
